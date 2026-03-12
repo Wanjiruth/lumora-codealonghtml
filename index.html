@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code-Along: Build a Restaurant Website — Lumora Tech</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:  #1A3A5C;
+    --gold:  #F4A300;
+    --light: #EBF3FC;
+    --dark:  #0D1F35;
+    --green: #10B981;
+    --white: #FFFFFF;
+    --code-bg: #1E2D3D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: #F4F8FD; color: #1a1a1a; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--navy) 100%);
+    padding: 40px 5vw 36px; color: white;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+  .brand-tag { background: var(--gold); color: var(--dark); font-size: 11px; font-weight: 900; padding: 6px 14px; border-radius: 20px; letter-spacing: 2px; }
+  .level-tag { background: rgba(255,255,255,0.1); color: white; font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 20px; letter-spacing: 1px; }
+  header h1 { font-size: clamp(22px, 4vw, 34px); font-weight: 900; line-height: 1.2; margin-bottom: 10px; }
+  header h1 span { color: var(--gold); }
+  header p { color: rgba(255,255,255,0.6); font-size: 15px; line-height: 1.6; max-width: 600px; }
+
+  /* OBJECTIVE STRIP */
+  .objective-strip {
+    background: var(--gold); padding: 18px 5vw;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .objective-strip strong { color: var(--dark); font-size: 14px; font-weight: 900; }
+  .objective-strip span { color: rgba(13,31,21,0.7); font-size: 14px; }
+
+  /* CONTAINER */
+  .container { max-width: 860px; margin: 0 auto; padding: 0 20px 80px; }
+
+  /* INTRO CARD */
+  .intro-card {
+    background: white; border-radius: 16px; padding: 28px 32px; margin: 32px 0;
+    border-left: 5px solid var(--gold);
+    box-shadow: 0 4px 16px rgba(26,58,92,0.07);
+  }
+  .intro-card h2 { font-size: 18px; color: var(--navy); margin-bottom: 12px; }
+  .intro-card p  { font-size: 14px; color: #4a6a8a; line-height: 1.7; margin-bottom: 8px; }
+  .preview-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .preview-pill {
+    background: var(--light); color: var(--navy);
+    font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 20px;
+    border: 1.5px solid #C5DCF5;
+  }
+
+  /* STEP CARD */
+  .step {
+    background: white; border-radius: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(26,58,92,0.07);
+    overflow: hidden;
+  }
+  .step-header {
+    display: flex; align-items: center; gap: 16px;
+    padding: 22px 28px 18px; border-bottom: 1px solid #E8F1FA;
+  }
+  .step-num {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--navy); color: var(--gold);
+    font-size: 18px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step-header-text h3 { font-size: 17px; color: var(--navy); font-weight: 800; }
+  .step-header-text p  { font-size: 13px; color: #7a9ab8; margin-top: 3px; }
+  .step-body { padding: 22px 28px; }
+
+  /* Instructions */
+  .instruction {
+    display: flex; gap: 14px; align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .instr-num {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: var(--light); border: 2px solid #C5DCF5;
+    color: var(--navy); font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+  }
+  .instruction p { font-size: 14px; color: #3a5a7a; line-height: 1.65; }
+  .instruction p code {
+    background: var(--light); color: var(--navy);
+    padding: 1px 7px; border-radius: 5px;
+    font-family: 'Fira Code', monospace; font-size: 12.5px; font-weight: 500;
+  }
+  .instruction strong { color: var(--navy); }
+
+  /* Code block */
+  .code-block {
+    background: var(--code-bg); border-radius: 14px;
+    margin: 16px 0; overflow: hidden;
+  }
+  .code-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px; border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .code-lang { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+  .code-dots .d1 { background: #FF5F57; }
+  .code-dots .d2 { background: #FFBD2E; }
+  .code-dots .d3 { background: #28C840; }
+  .code-block pre {
+    padding: 20px 22px; overflow-x: auto;
+    font-family: 'Fira Code', monospace; font-size: 13px;
+    line-height: 1.75; color: #CDD6F4;
+  }
+  .code-block pre .tag     { color: #89DCEB; }
+  .code-block pre .attr    { color: #F38BA8; }
+  .code-block pre .val     { color: #A6E3A1; }
+  .code-block pre .comment { color: #6C7086; font-style: italic; }
+  .code-block pre .text    { color: #CDD6F4; }
+  .code-block pre .gold    { color: #F9E2AF; }
+
+  /* Try it box */
+  .try-it {
+    background: #F0FDF4; border: 2px solid #BBF7D0; border-radius: 12px;
+    padding: 16px 18px; margin-top: 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .try-it .ti-icon { font-size: 22px; flex-shrink: 0; }
+  .try-it p { font-size: 13.5px; color: #166534; line-height: 1.6; font-weight: 600; }
+  .try-it p span { font-weight: 400; color: #15803D; }
+
+  /* Challenge box */
+  .challenge {
+    background: #FFF9F0; border: 2px solid #FED7AA; border-radius: 12px;
+    padding: 16px 18px; margin-top: 12px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .challenge .ci-icon { font-size: 22px; flex-shrink: 0; }
+  .challenge p { font-size: 13.5px; color: #92400E; line-height: 1.6; font-weight: 600; }
+  .challenge p span { font-weight: 400; }
+
+  /* Note box */
+  .note {
+    background: #EFF6FF; border: 2px solid #BFDBFE; border-radius: 12px;
+    padding: 14px 18px; margin-top: 12px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .note p { font-size: 13px; color: #1E40AF; line-height: 1.6; }
+
+  /* Final preview */
+  .final-preview {
+    background: white; border-radius: 20px; padding: 32px;
+    margin: 28px 0; border-top: 5px solid var(--green);
+    box-shadow: 0 4px 16px rgba(26,58,92,0.07);
+  }
+  .final-preview h2 { font-size: 20px; color: var(--navy); margin-bottom: 8px; }
+  .final-preview p  { font-size: 14px; color: #4a6a8a; margin-bottom: 16px; line-height: 1.6; }
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .checklist li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; color: #1a3a5c; font-weight: 600;
+  }
+  .checklist li::before { content: '✅'; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <span class="brand-tag">🧠 LUMORA TECH</span>
+    <span class="level-tag">⚡ Grade 7–8 · Advanced HTML</span>
+  </div>
+  <h1>Code-Along Project:<br><span>Build a Restaurant Website</span> 🍽️</h1>
+  <p>Follow each step carefully. Type all the code yourself — do not copy and paste. By the end you will have a fully working restaurant website!</p>
+</header>
+
+<div class="objective-strip">
+  <strong>🎯 By the end of this project you will have built:</strong>
+  <span>A homepage · A menu table · A photo gallery · A reservation form · A footer</span>
+</div>
+
+<div class="container">
+
+  <div class="intro-card">
+    <h2>📋 Before You Start</h2>
+    <p>Open <strong>VS Code</strong> (or Notepad). Create a new folder on your Desktop called <code>my-restaurant</code>. Inside it, create a file called <code>index.html</code>. This is the only file we need today.</p>
+    <p>The restaurant we are building is called <strong>"Mama Osha Restaurant"</strong> — a fictional Nairobi restaurant known for its Swahili coastal food. Feel free to change the name to your own restaurant!</p>
+    <div class="preview-pills">
+      <span class="preview-pill">📄 index.html</span>
+      <span class="preview-pill">🏗️ HTML Structure</span>
+      <span class="preview-pill">📊 Tables</span>
+      <span class="preview-pill">🔗 Links &amp; Navigation</span>
+      <span class="preview-pill">📝 Forms</span>
+      <span class="preview-pill">🖼️ Images</span>
+      <span class="preview-pill">🏷️ Semantic HTML</span>
+    </div>
+  </div>
+
+  <!-- ══ STEP 1 ══ -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div class="step-header-text">
+        <h3>The HTML Skeleton</h3>
+        <p>Every HTML page must start with this exact structure</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instruction"><div class="instr-num">1</div><p>Open your <code>index.html</code> file. Type the following code exactly as shown. This is the foundation of every HTML page you will ever build.</p></div>
+      <div class="code-block">
+        <div class="code-top"><span class="code-lang">HTML</span><div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div></div>
+        <pre><span class="comment">&lt;!-- Tell the browser this is HTML5 --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"en"</span><span class="tag">&gt;</span>
+
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="val">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"viewport"</span> <span class="attr">content</span>=<span class="val">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span><span class="text">Mama Osha Restaurant</span><span class="tag">&lt;/title&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+
+<span class="tag">&lt;body&gt;</span>
+
+  <span class="comment">&lt;!-- All your visible content goes here --&gt;</span>
+
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+      </div>
+      <div class="try-it"><div class="ti-icon">💾</div><p>Save your file (Ctrl+S), then open it in Chrome. <span>You should see a blank page with "Mama Osha Restaurant" written on the browser tab.</span></p></div>
+    </div>
+  </div>
+
+  <!-- ══ STEP 2 ══ -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div class="step-header-text">
+        <h3>Navigation Bar</h3>
+        <p>Help visitors find their way around your site</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instruction"><div class="instr-num">1</div><p>Inside your <code>&lt;body&gt;</code> tag, type the following. We use the <code>&lt;nav&gt;</code> semantic tag because it tells the browser — and screen readers — that this is a navigation section.</p></div>
+      <div class="code-block">
+        <div class="code-top"><span class="code-lang">HTML — inside &lt;body&gt;</span><div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div></div>
+        <pre><span class="tag">&lt;header&gt;</span>
+  <span class="tag">&lt;h1&gt;</span><span class="text">🍽️ Mama Osha Restaurant</span><span class="tag">&lt;/h1&gt;</span>
+  <span class="tag">&lt;p&gt;</span><span class="text">Authentic Swahili Coastal Cuisine — Nairobi, Kenya</span><span class="tag">&lt;/p&gt;</span>
+
+  <span class="tag">&lt;nav&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"#home"</span><span class="tag">&gt;</span><span class="text">Home</span><span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"#menu"</span><span class="tag">&gt;</span><span class="text">Menu</span><span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"#gallery"</span><span class="tag">&gt;</span><span class="text">Gallery</span><span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"#contact"</span><span class="tag">&gt;</span><span class="text">Reserve a Table</span><span class="tag">&lt;/a&gt;</span>
+  <span class="tag">&lt;/nav&gt;</span>
+<span class="tag">&lt;/header&gt;</span></pre>
+      </div>
+      <div class="note"><p>💡 The <code>#home</code>, <code>#menu</code> in <code>href</code> are <strong>anchor links</strong> — they will scroll to a section with a matching <code>id</code> on the same page. We will add those sections next.</p></div>
+      <div class="challenge"><div class="ci-icon">🔥</div><p><strong>Challenge:</strong> <span>Add a 5th link called "About Us" that goes to <code>#about</code>. We will build that section in Step 5.</span></p></div>
+    </div>
+  </div>
+
+  <!-- ══ STEP 3 ══ -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div class="step-header-text">
+        <h3>Hero Section &amp; About</h3>
+        <p>Welcome visitors and tell them about the restaurant</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instruction"><div class="instr-num">1</div><p>Below the closing <code>&lt;/header&gt;</code> tag, add the hero section. Use <code>&lt;main&gt;</code> to wrap all the main content of the page — this is good semantic HTML.</p></div>
+      <div class="code-block">
+        <div class="code-top"><span class="code-lang">HTML</span><div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div></div>
+        <pre><span class="tag">&lt;main&gt;</span>
+
+  <span class="comment">&lt;!-- HERO / HOME SECTION --&gt;</span>
+  <span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"home"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h2&gt;</span><span class="text">Welcome to Mama Osha</span><span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;p&gt;</span><span class="text">Where every meal tells a story of the Kenyan coast.
+    Fresh seafood, rich pilau, and warm hospitality
+    — right in the heart of Nairobi.</span><span class="tag">&lt;/p&gt;</span>
+
+    <span class="tag">&lt;img</span>
+      <span class="attr">src</span>=<span class="val">"https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800"</span>
+      <span class="attr">alt</span>=<span class="val">"A beautifully set restaurant table"</span>
+      <span class="attr">width</span>=<span class="val">"800"</span>
+    <span class="tag">&gt;</span>
+  <span class="tag">&lt;/section&gt;</span>
+
+  <span class="comment">&lt;!-- ABOUT SECTION --&gt;</span>
+  <span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"about"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h2&gt;</span><span class="text">Our Story</span><span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;p&gt;</span><span class="text">Mama Osha was founded in 2010 by Chef Osha Mwangola,
+    who grew up cooking on the Mombasa coast. Her dream was
+    to bring the flavours of home to Nairobi.</span><span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;p&gt;</span><span class="text">Today, Mama Osha serves over
+    <span class="tag">&lt;strong&gt;</span><span class="text">200 guests daily</span><span class="tag">&lt;/strong&gt;</span>
+    and has won the
+    <span class="tag">&lt;em&gt;</span><span class="text">Best Swahili Restaurant in Nairobi</span><span class="tag">&lt;/em&gt;</span>
+    award three years running.</span><span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;/section&gt;</span></pre>
+      </div>
+      <div class="try-it"><div class="ti-icon">👁️</div><p>Save and refresh Chrome. <span>You should now see a heading, some text, and a restaurant image on your page!</span></p></div>
+    </div>
+  </div>
+
+  <!-- ══ STEP 4 ══ -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div class="step-header-text">
+        <h3>The Menu Table</h3>
+        <p>Display food items, descriptions, and prices in a proper HTML table</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instruction"><div class="instr-num">1</div><p>Still inside <code>&lt;main&gt;</code>, add the menu section. A <code>&lt;table&gt;</code> is perfect here because we have structured data with rows and columns.</p></div>
+      <div class="code-block">
+        <div class="code-top"><span class="code-lang">HTML</span><div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div></div>
+        <pre>  <span class="comment">&lt;!-- MENU SECTION --&gt;</span>
+  <span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"menu"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h2&gt;</span><span class="text">Our Menu</span><span class="tag">&lt;/h2&gt;</span>
+
+    <span class="tag">&lt;table</span> <span class="attr">border</span>=<span class="val">"1"</span><span class="tag">&gt;</span>
+
+      <span class="comment">&lt;!-- Table header row --&gt;</span>
+      <span class="tag">&lt;thead&gt;</span>
+        <span class="tag">&lt;tr&gt;</span>
+          <span class="tag">&lt;th&gt;</span><span class="text">Dish</span><span class="tag">&lt;/th&gt;</span>
+          <span class="tag">&lt;th&gt;</span><span class="text">Description</span><span class="tag">&lt;/th&gt;</span>
+          <span class="tag">&lt;th&gt;</span><span class="text">Price (Ksh)</span><span class="tag">&lt;/th&gt;</span>
+        <span class="tag">&lt;/tr&gt;</span>
+      <span class="tag">&lt;/thead&gt;</span>
+
+      <span class="comment">&lt;!-- Table body rows --&gt;</span>
+      <span class="tag">&lt;tbody&gt;</span>
+        <span class="tag">&lt;tr&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Pilau ya Pwani</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Coastal spiced rice with tender beef</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">550</span><span class="tag">&lt;/td&gt;</span>
+        <span class="tag">&lt;/tr&gt;</span>
+        <span class="tag">&lt;tr&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Grilled Tilapia</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Whole tilapia with coconut sauce &amp;amp; kachumbari</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">750</span><span class="tag">&lt;/td&gt;</span>
+        <span class="tag">&lt;/tr&gt;</span>
+        <span class="tag">&lt;tr&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Biryani ya Kuku</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Fragrant chicken biryani, chef's signature</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">650</span><span class="tag">&lt;/td&gt;</span>
+        <span class="tag">&lt;/tr&gt;</span>
+        <span class="tag">&lt;tr&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Mahamri &amp;amp; Chai</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Traditional coconut doughnuts with spiced tea</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">200</span><span class="tag">&lt;/td&gt;</span>
+        <span class="tag">&lt;/tr&gt;</span>
+        <span class="tag">&lt;tr&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Octopus Stew</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">Slow-cooked octopus in tomato &amp;amp; coconut milk</span><span class="tag">&lt;/td&gt;</span>
+          <span class="tag">&lt;td&gt;</span><span class="text">900</span><span class="tag">&lt;/td&gt;</span>
+        <span class="tag">&lt;/tr&gt;</span>
+      <span class="tag">&lt;/tbody&gt;</span>
+
+    <span class="tag">&lt;/table&gt;</span>
+  <span class="tag">&lt;/section&gt;</span></pre>
+      </div>
+      <div class="challenge"><div class="ci-icon">🔥</div><p><strong>Challenge:</strong> <span>Add TWO more dishes of your choice to the table. Make sure every row has 3 cells: name, description, and price.</span></p></div>
+    </div>
+  </div>
+
+  <!-- ══ STEP 5 ══ -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div class="step-header-text">
+        <h3>Photo Gallery</h3>
+        <p>Show off the food and atmosphere with images</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instruction"><div class="instr-num">1</div><p>Add a gallery section with 3 food photos. Each image is wrapped in a <code>&lt;figure&gt;</code> tag with a <code>&lt;figcaption&gt;</code> for the description — this is proper semantic HTML.</p></div>
+      <div class="code-block">
+        <div class="code-top"><span class="code-lang">HTML</span><div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div></div>
+        <pre>  <span class="comment">&lt;!-- GALLERY SECTION --&gt;</span>
+  <span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"gallery"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h2&gt;</span><span class="text">Food Gallery</span><span class="tag">&lt;/h2&gt;</span>
+
+    <span class="tag">&lt;figure&gt;</span>
+      <span class="tag">&lt;img</span>
+        <span class="attr">src</span>=<span class="val">"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400"</span>
+        <span class="attr">alt</span>=<span class="val">"A colourful plate of food"</span>
+        <span class="attr">width</span>=<span class="val">"300"</span>
+      <span class="tag">&gt;</span>
+      <span class="tag">&lt;figcaption&gt;</span><span class="text">Our famous Coastal Pilau</span><span class="tag">&lt;/figcaption&gt;</span>
+    <span class="tag">&lt;/figure&gt;</span>
+
+    <span class="tag">&lt;figure&gt;</span>
+      <span class="tag">&lt;img</span>
+        <span class="attr">src</span>=<span class="val">"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400"</span>
+        <span class="attr">alt</span>=<span class="val">"Grilled fish with vegetables"</span>
+        <span class="attr">width</span>=<span class="val">"300"</span>
+      <span class="tag">&gt;</span>
+      <span class="tag">&lt;figcaption&gt;</span><span class="text">Grilled Tilapia with Coconut Sauce</span><span class="tag">&lt;/figcaption&gt;</span>
+    <span class="tag">&lt;/figure&gt;</span>
+
+    <span class="tag">&lt;figure&gt;</span>
+      <span class="tag">&lt;img</span>
+        <span class="attr">src</span>=<span class="val">"https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400"</span>
+        <span class="attr">alt</span>=<span class="val">"Dessert on a plate"</span>
+        <span class="attr">width</span>=<span class="val">"300"</span>
+      <span class="tag">&gt;</span>
+      <span class="tag">&lt;figcaption&gt;</span><span class="text">Mahamri &amp;amp; Spiced Chai</span><span class="tag">&lt;/figcaption&gt;</span>
+    <span class="tag">&lt;/figure&gt;</span>
+
+  <span class="tag">&lt;/section&gt;</span></pre>
+      </div>
+      <div class="try-it"><div class="ti-icon">👁️</div><p>Save and refresh. <span>You should now see 3 food photos with captions on your page!</span></p></div>
+    </div>
+  </div>
+
+  <!-- ══ STEP 6 ══ -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <div class="step-header-text">
+        <h3>Reservation Form</h3>
+        <p>Let customers book a table directly on your website</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instruction"><div class="instr-num">1</div><p>This is the most complex step. Add a complete reservation form with different input types. Read each line carefully before you type it.</p></div>
+      <div class="code-block">
+        <div class="code-top"><span class="code-lang">HTML</span><div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div></div>
+        <pre>  <span class="comment">&lt;!-- RESERVATION / CONTACT SECTION --&gt;</span>
+  <span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"contact"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h2&gt;</span><span class="text">Reserve a Table</span><span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;p&gt;</span><span class="text">Fill in the form below and we will confirm your booking.</span><span class="tag">&lt;/p&gt;</span>
+
+    <span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="val">"#"</span> <span class="attr">method</span>=<span class="val">"post"</span><span class="tag">&gt;</span>
+
+      <span class="comment">&lt;!-- Full Name --&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"name"</span><span class="tag">&gt;</span><span class="text">Full Name:</span><span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"text"</span> <span class="attr">id</span>=<span class="val">"name"</span> <span class="attr">name</span>=<span class="val">"name"</span>
+             <span class="attr">placeholder</span>=<span class="val">"e.g. Amina Wanjiru"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;br&gt;&lt;br&gt;</span>
+
+      <span class="comment">&lt;!-- Email --&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"email"</span><span class="tag">&gt;</span><span class="text">Email Address:</span><span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"email"</span> <span class="attr">id</span>=<span class="val">"email"</span> <span class="attr">name</span>=<span class="val">"email"</span>
+             <span class="attr">placeholder</span>=<span class="val">"<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="3f5e5256515e7f5a525e5653115c5052">[email&#160;protected]</a>"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;br&gt;&lt;br&gt;</span>
+
+      <span class="comment">&lt;!-- Phone --&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"phone"</span><span class="tag">&gt;</span><span class="text">Phone Number:</span><span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"tel"</span> <span class="attr">id</span>=<span class="val">"phone"</span> <span class="attr">name</span>=<span class="val">"phone"</span>
+             <span class="attr">placeholder</span>=<span class="val">"0712 345 678"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;br&gt;&lt;br&gt;</span>
+
+      <span class="comment">&lt;!-- Date --&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"date"</span><span class="tag">&gt;</span><span class="text">Preferred Date:</span><span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"date"</span> <span class="attr">id</span>=<span class="val">"date"</span> <span class="attr">name</span>=<span class="val">"date"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;br&gt;&lt;br&gt;</span>
+
+      <span class="comment">&lt;!-- Number of guests --&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"guests"</span><span class="tag">&gt;</span><span class="text">Number of Guests:</span><span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="val">"number"</span> <span class="attr">id</span>=<span class="val">"guests"</span> <span class="attr">name</span>=<span class="val">"guests"</span>
+             <span class="attr">min</span>=<span class="val">"1"</span> <span class="attr">max</span>=<span class="val">"20"</span> <span class="attr">value</span>=<span class="val">"2"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;br&gt;&lt;br&gt;</span>
+
+      <span class="comment">&lt;!-- Special requests --&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="val">"message"</span><span class="tag">&gt;</span><span class="text">Special Requests:</span><span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;br&gt;</span>
+      <span class="tag">&lt;textarea</span> <span class="attr">id</span>=<span class="val">"message"</span> <span class="attr">name</span>=<span class="val">"message"</span>
+                <span class="attr">rows</span>=<span class="val">"4"</span> <span class="attr">cols</span>=<span class="val">"40"</span>
+                <span class="attr">placeholder</span>=<span class="val">"e.g. Vegetarian, birthday celebration..."</span>
+      <span class="tag">&gt;&lt;/textarea&gt;</span>
+      <span class="tag">&lt;br&gt;&lt;br&gt;</span>
+
+      <span class="comment">&lt;!-- Submit button --&gt;</span>
+      <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="val">"submit"</span><span class="tag">&gt;</span><span class="text">Book My Table</span><span class="tag">&lt;/button&gt;</span>
+
+    <span class="tag">&lt;/form&gt;</span>
+  <span class="tag">&lt;/section&gt;</span>
+
+<span class="tag">&lt;/main&gt;</span> <span class="comment">&lt;!-- close main --&gt;</span></pre>
+      </div>
+      <div class="note"><p>💡 Notice how each <code>&lt;label&gt;</code> has a <code>for</code> attribute that matches the <code>id</code> of the input. This links them together — clicking the label will focus the input field.</p></div>
+      <div class="challenge"><div class="ci-icon">🔥</div><p><strong>Challenge:</strong> <span>Add a dropdown <code>&lt;select&gt;</code> input that lets the customer choose a time slot: 12:00pm, 1:00pm, 6:00pm, 7:00pm, or 8:00pm.</span></p></div>
+    </div>
+  </div>
+
+  <!-- ══ STEP 7 ══ -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <div class="step-header-text">
+        <h3>Footer</h3>
+        <p>Every website needs a proper footer with contact info</p>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instruction"><div class="instr-num">1</div><p>After the closing <code>&lt;/main&gt;</code> tag and before <code>&lt;/body&gt;</code>, add the footer.</p></div>
+      <div class="code-block">
+        <div class="code-top"><span class="code-lang">HTML</span><div class="code-dots"><span class="d1"></span><span class="d2"></span><span class="d3"></span></div></div>
+        <pre><span class="tag">&lt;footer&gt;</span>
+  <span class="tag">&lt;h3&gt;</span><span class="text">🍽️ Mama Osha Restaurant</span><span class="tag">&lt;/h3&gt;</span>
+
+  <span class="tag">&lt;address&gt;</span>
+    <span class="text">📍 Along Kenyatta Avenue, Nairobi, Kenya</span><span class="tag">&lt;br&gt;</span>
+    <span class="text">📞 </span><span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"tel:+254712345678"</span><span class="tag">&gt;</span><span class="text">+254 712 345 678</span><span class="tag">&lt;/a&gt;</span><span class="tag">&lt;br&gt;</span>
+    <span class="text">✉️ </span><span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="val">"mailto:<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="741d1a121b34191519151b071c155a171b5a1f11">[email&#160;protected]</a>"</span><span class="tag">&gt;</span>
+      <span class="text"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="573e393138173a363a3638243f36793438793c32">[email&#160;protected]</a></span>
+    <span class="tag">&lt;/a&gt;</span>
+  <span class="tag">&lt;/address&gt;</span>
+
+  <span class="tag">&lt;p&gt;</span><span class="text">Opening Hours: Mon–Sat 11am – 10pm &amp;amp; Sun 12pm – 9pm</span><span class="tag">&lt;/p&gt;</span>
+
+  <span class="tag">&lt;p&gt;</span><span class="text">&amp;copy; 2025 Mama Osha Restaurant. All rights reserved.</span><span class="tag">&lt;/p&gt;</span>
+<span class="tag">&lt;/footer&gt;</span></pre>
+      </div>
+      <div class="try-it"><div class="ti-icon">🎉</div><p>Save and refresh. <span>Your full restaurant website is now complete! You should see the header, nav, hero image, about section, menu table, gallery, reservation form, and footer.</span></p></div>
+    </div>
+  </div>
+
+  <!-- FINAL CHECKLIST -->
+  <div class="final-preview">
+    <h2>✅ Project Complete — Final Checklist</h2>
+    <p>Before you submit, make sure your page has ALL of these. Open your file in Chrome and check each one:</p>
+    <ul class="checklist">
+      <li>A &lt;!DOCTYPE html&gt; declaration at the very top</li>
+      <li>A &lt;title&gt; that shows on the browser tab</li>
+      <li>A &lt;header&gt; with the restaurant name and &lt;nav&gt; links</li>
+      <li>At least one &lt;img&gt; with a proper alt attribute</li>
+      <li>A &lt;table&gt; with at least 5 menu items, headers, and prices</li>
+      <li>A &lt;figure&gt; with &lt;figcapt
